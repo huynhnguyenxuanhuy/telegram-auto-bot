@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ shop_settings["shop_name"] if shop_settings else bot_name }} Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <div class="page-shell">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <div class="brand-logo">XHUY</div>
+                    <div>
+                        <h2>{{ shop_settings["shop_name"] if shop_settings else bot_name }}</h2>
+                        <p>Admin Panel • Sales Bot</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a href="{{ url_for('index') }}" class="nav-item active">Dashboard</a>
+                    {% if current_admin_role in ["super_admin", "manager"] %}
+                    <a href="{{ url_for('add_keyword_page') }}" class="nav-item">Thêm Keyword</a>
+                    <a href="{{ url_for('settings_page') }}" class="nav-item">Settings</a>
+                    {% endif %}
+                    {% if current_admin_role == "super_admin" %}
+                    <a href="{{ url_for('admins_page') }}" class="nav-item">Admins</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout_page') }}" class="nav-item">Logout</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <p class="footer-title">Current Admin</p>
+                <p><strong>{{ current_admin_full_name }}</strong></p>
+                <p>{{ current_admin_username }} • {{ current_admin_role }}</p>
+                <hr class="sidebar-sep" />
+                <p><strong>Hotline:</strong> {{ shop_settings["hotline"] or "Chưa cập nhật" }}</p>
+                <p><strong>Zalo:</strong> {{ shop_settings["zalo"] or "Chưa cập nhật" }}</p>
+                <p><strong>Địa chỉ:</strong> {{ shop_settings["address"] or "Chưa cập nhật" }}</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="hero-header">
+                <div class="hero-copy">
+                    <span class="eyebrow">Telegram Bot Management</span>
+                    <h1>{{ shop_settings["shop_name"] if shop_settings else bot_name }} Dashboard</h1>
+                    <p>Quản trị keyword, phản hồi tự động, chat logs và dữ liệu vận hành bot bán hàng.</p>
+                </div>
+
+                <div class="hero-actions">
+                    {% if current_admin_role in ["super_admin", "manager"] %}
+                    <a class="btn btn-primary" href="{{ url_for('add_keyword_page') }}">+ Thêm keyword</a>
+                    <a class="btn btn-secondary" href="{{ url_for('export_chat_logs') }}">Export Logs CSV</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="alert-stack">
+                        {% for message in messages %}
+                            <div class="alert">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="stats-grid">
+                <div class="stat-card gradient-card">
+                    <span class="stat-label">Tổng keyword</span>
+                    <h3>{{ keyword_stats.total }}</h3>
+                    <p>Toàn bộ kịch bản auto-reply</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Keyword đang bật</span>
+                    <h3>{{ keyword_stats.active }}</h3>
+                    <p>Đang áp dụng thực tế</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Keyword đang tắt</span>
+                    <h3>{{ keyword_stats.inactive }}</h3>
+                    <p>Đang chờ kích hoạt</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Tổng chat logs</span>
+                    <h3>{{ chat_stats.total }}</h3>
+                    <p>Tổng số tin nhắn đã lưu</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Reply bằng keyword</span>
+                    <h3>{{ chat_stats.keyword }}</h3>
+                    <p>Trúng kịch bản có sẵn</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Reply bằng AI</span>
+                    <h3>{{ chat_stats.ai }}</h3>
+                    <p>Fallback thông minh</p>
+                </div>
+            </section>
+
+            <section class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Keyword Manager</h2>
+                        <p>Tìm kiếm, lọc, bật tắt và quản lý keyword.</p>
+                    </div>
+                </div>
+
+                <form method="GET" action="{{ url_for('index') }}" class="toolbar">
+                    <div class="toolbar-left">
+                        <input
+                            class="search-input"
+                            type="text"
+                            name="keyword_search"
+                            value="{{ current_keyword_search }}"
+                            placeholder="Tìm keyword hoặc reply..."
+                        />
+                        <select class="filter-select" name="keyword_status">
+                            <option value="" {% if current_keyword_status == "" %}selected{% endif %}>Tất cả trạng thái</option>
+                            <option value="active" {% if current_keyword_status == "active" %}selected{% endif %}>Active</option>
+                            <option value="inactive" {% if current_keyword_status == "inactive" %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="toolbar-right">
+                        <button class="btn btn-secondary" type="submit">Lọc dữ liệu</button>
+                        <a class="btn btn-ghost" href="{{ url_for('index') }}">Reset</a>
+                    </div>
+                </form>
+
+                <div class="table-wrap">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Keyword</th>
+                                <th>Nội dung trả lời</th>
+                                <th>Trạng thái</th>
+                                <th>Cập nhật</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in keywords %}
+                            <tr>
+                                <td>#{{ item["id"] }}</td>
+                                <td><div class="keyword-pill">{{ item["keyword"] }}</div></td>
+                                <td><div class="reply-box">{{ item["reply"] }}</div></td>
+                                <td>
+                                    {% if item["is_active"] == 1 %}
+                                        <span class="status-badge active">Active</span>
+                                    {% else %}
+                                        <span class="status-badge inactive">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item["updated_at"] }}</td>
+                                <td>
+                                    <div class="action-group">
+                                        {% if current_admin_role in ["super_admin", "manager"] %}
+                                        <a class="btn btn-secondary btn-sm" href="{{ url_for('edit_keyword_page', keyword_id=item['id']) }}">Sửa</a>
+
+                                        <form method="POST" action="{{ url_for('toggle_keyword_page', keyword_id=item['id']) }}">
+                                            <button class="btn btn-warning btn-sm" type="submit">
+                                                {% if item["is_active"] == 1 %}Tắt{% else %}Bật{% endif %}
+                                            </button>
+                                        </form>
+
+                                        <form method="POST" action="{{ url_for('delete_keyword_page', keyword_id=item['id']) }}" onsubmit="return confirm('Bạn chắc chắn muốn xóa keyword này?')">
+                                            <button class="btn btn-danger btn-sm" type="submit">Xóa</button>
+                                        </form>
+                                        {% else %}
+                                        <span class="muted-text">Chỉ xem</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+
+                            {% if not keywords %}
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <h3>Không có dữ liệu phù hợp</h3>
+                                        <p>Hãy thử đổi bộ lọc hoặc thêm keyword mới.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    {% for p in range(1, keyword_pagination.total_pages + 1) %}
+                        <a
+                            class="page-btn {% if p == keyword_pagination.page %}active{% endif %}"
+                            href="{{ url_for('index', keyword_page=p, keyword_search=current_keyword_search, keyword_status=current_keyword_status, log_page=log_pagination.page, log_search=current_log_search, log_source=current_log_source) }}"
+                        >
+                            {{ p }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Chat Logs</h2>
+                        <p>Theo dõi tin nhắn khách và cách bot đã phản hồi.</p>
+                    </div>
+                </div>
+
+                <form method="GET" action="{{ url_for('index') }}" class="toolbar">
+                    <div class="toolbar-left">
+                        <input
+                            class="search-input"
+                            type="text"
+                            name="log_search"
+                            value="{{ current_log_search }}"
+                            placeholder="Tìm username, message hoặc bot reply..."
+                        />
+                        <select class="filter-select" name="log_source">
+                            <option value="" {% if current_log_source == "" %}selected{% endif %}>Tất cả nguồn</option>
+                            <option value="keyword" {% if current_log_source == "keyword" %}selected{% endif %}>Keyword</option>
+                            <option value="ai" {% if current_log_source == "ai" %}selected{% endif %}>AI</option>
+                            <option value="fallback" {% if current_log_source == "fallback" %}selected{% endif %}>Fallback</option>
+                        </select>
+                    </div>
+
+                    <div class="toolbar-right">
+                        <button class="btn btn-secondary" type="submit">Lọc logs</button>
+                    </div>
+                </form>
+
+                <div class="logs-grid">
+                    {% for log in chat_logs %}
+                    <article class="log-card">
+                        <div class="log-head">
+                            <div>
+                                <h3>{{ log["username"] or "Unknown User" }}</h3>
+                                <p>ID: {{ log["user_id"] or "N/A" }}</p>
+                            </div>
+
+                            {% if log["source"] == "keyword" %}
+                                <span class="source-badge keyword">KEYWORD</span>
+                            {% elif log["source"] == "ai" %}
+                                <span class="source-badge ai">AI</span>
+                            {% else %}
+                                <span class="source-badge fallback">FALLBACK</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="log-block">
+                            <span class="log-label">Khách nhắn</span>
+                            <p>{{ log["message"] }}</p>
+                        </div>
+
+                        <div class="log-block">
+                            <span class="log-label">Bot trả lời</span>
+                            <p>{{ log["bot_reply"] }}</p>
+                        </div>
+
+                        <div class="log-time">{{ log["created_at"] }}</div>
+                    </article>
+                    {% endfor %}
+
+                    {% if not chat_logs %}
+                    <div class="empty-log-state">
+                        <h3>Chưa có chat logs</h3>
+                        <p>Khi khách nhắn bot, dữ liệu sẽ hiện ở đây.</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="pagination">
+                    {% for p in range(1, log_pagination.total_pages + 1) %}
+                        <a
+                            class="page-btn {% if p == log_pagination.page %}active{% endif %}"
+                            href="{{ url_for('index', log_page=p, log_search=current_log_search, log_source=current_log_source, keyword_page=keyword_pagination.page, keyword_search=current_keyword_search, keyword_status=current_keyword_status) }}"
+                        >
+                            {{ p }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thêm keyword</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <div class="page-shell">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <div class="brand-logo">TB</div>
+                    <div>
+                        <h2>{{ shop_settings["shop_name"] if shop_settings else bot_name }}</h2>
+                        <p>Admin Panel • Sales Bot</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a href="{{ url_for('index') }}" class="nav-item">Dashboard</a>
+                    <a href="{{ url_for('add_keyword_page') }}" class="nav-item active">Thêm Keyword</a>
+                    <a href="{{ url_for('settings_page') }}" class="nav-item">Settings</a>
+                    {% if current_admin_role == "super_admin" %}
+                    <a href="{{ url_for('admins_page') }}" class="nav-item">Admins</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout_page') }}" class="nav-item">Logout</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <p class="footer-title">Create New Flow</p>
+                <p>Tạo keyword mới để bot trả lời sát hơn với khách hàng thực tế.</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="hero-header compact">
+                <div class="hero-copy">
+                    <span class="eyebrow">Create Keyword</span>
+                    <h1>Thêm keyword mới</h1>
+                    <p>Tạo câu trả lời tự động mới cho bot.</p>
+                </div>
+
+                <div class="hero-actions">
+                    <a class="btn btn-secondary" href="{{ url_for('index') }}">← Quay lại</a>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="alert-stack">
+                        {% for message in messages %}
+                            <div class="alert">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="form-layout">
+                <div class="content-card form-card-large">
+                    <form method="POST" class="modern-form">
+                        <div class="form-group">
+                            <label for="keyword">Keyword</label>
+                            <input id="keyword" type="text" name="keyword" placeholder="Ví dụ: giá iphone 15" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reply">Nội dung trả lời</label>
+                            <textarea id="reply" name="reply" rows="9" placeholder="Nhập nội dung phản hồi..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="is_active">Trạng thái</label>
+                            <select id="is_active" name="is_active">
+                                <option value="1">Active</option>
+                                <option value="0">Inactive</option>
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+                            <a class="btn btn-ghost" href="{{ url_for('index') }}">Hủy</a>
+                            <button class="btn btn-primary" type="submit">Lưu keyword</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="helper-card">
+                    <h3>Gợi ý tối ưu</h3>
+                    <ul>
+                        <li>Keyword nên giống cách khách chat thật.</li>
+                        <li>Reply nên ngắn, rõ, có CTA.</li>
+                        <li>Dùng Inactive nếu muốn test trước.</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

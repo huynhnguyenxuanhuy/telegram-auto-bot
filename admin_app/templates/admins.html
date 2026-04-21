@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admins</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <div class="page-shell">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <div class="brand-logo">TB</div>
+                    <div>
+                        <h2>{{ shop_settings["shop_name"] if shop_settings else bot_name }}</h2>
+                        <p>Admin Panel • Sales Bot</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a href="{{ url_for('index') }}" class="nav-item">Dashboard</a>
+                    <a href="{{ url_for('add_keyword_page') }}" class="nav-item">Thêm Keyword</a>
+                    <a href="{{ url_for('settings_page') }}" class="nav-item">Settings</a>
+                    <a href="{{ url_for('admins_page') }}" class="nav-item active">Admins</a>
+                    <a href="{{ url_for('logout_page') }}" class="nav-item">Logout</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <p class="footer-title">Current Admin</p>
+                <p><strong>{{ current_admin_full_name }}</strong></p>
+                <p>{{ current_admin_username }} • {{ current_admin_role }}</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="hero-header">
+                <div class="hero-copy">
+                    <span class="eyebrow">Admin Management</span>
+                    <h1>Quản lý tài khoản admin</h1>
+                    <p>Tạo, sửa, khóa hoặc phân quyền tài khoản quản trị.</p>
+                </div>
+
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="{{ url_for('add_admin_page') }}">+ Thêm admin</a>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="alert-stack">
+                        {% for message in messages %}
+                            <div class="alert">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="stats-grid admin-stats-grid">
+                <div class="stat-card gradient-card">
+                    <span class="stat-label">Tổng admin</span>
+                    <h3>{{ admin_stats.total }}</h3>
+                    <p>Tất cả tài khoản quản trị</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Đang hoạt động</span>
+                    <h3>{{ admin_stats.active }}</h3>
+                    <p>Tài khoản có thể đăng nhập</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Super Admin</span>
+                    <h3>{{ admin_stats.super_admin }}</h3>
+                    <p>Toàn quyền hệ thống</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Manager</span>
+                    <h3>{{ admin_stats.manager }}</h3>
+                    <p>Quản lý vận hành</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Staff</span>
+                    <h3>{{ admin_stats.staff }}</h3>
+                    <p>Nhân sự theo dõi</p>
+                </div>
+            </section>
+
+            <section class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Danh sách admin</h2>
+                        <p>Quản lý nhiều tài khoản và phân quyền hệ thống.</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Họ tên</th>
+                                <th>Email</th>
+                                <th>Quyền</th>
+                                <th>Trạng thái</th>
+                                <th>Last Login</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for admin in admins %}
+                            <tr>
+                                <td>#{{ admin["id"] }}</td>
+                                <td><div class="keyword-pill">{{ admin["username"] }}</div></td>
+                                <td>{{ admin["full_name"] }}</td>
+                                <td>{{ admin["email"] or "-" }}</td>
+                                <td><span class="role-badge">{{ admin["role"] }}</span></td>
+                                <td>
+                                    {% if admin["is_active"] == 1 %}
+                                        <span class="status-badge active">Active</span>
+                                    {% else %}
+                                        <span class="status-badge inactive">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ admin["last_login"] or "-" }}</td>
+                                <td>
+                                    <div class="action-group">
+                                        <a class="btn btn-secondary btn-sm" href="{{ url_for('edit_admin_page', admin_id=admin['id']) }}">Sửa</a>
+
+                                        {% if admin["id"] != current_admin_id %}
+                                        <form method="POST" action="{{ url_for('delete_admin_page', admin_id=admin['id']) }}" onsubmit="return confirm('Bạn chắc chắn muốn xóa admin này?')">
+                                            <button class="btn btn-danger btn-sm" type="submit">Xóa</button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+
+                            {% if not admins %}
+                            <tr>
+                                <td colspan="8">
+                                    <div class="empty-state">
+                                        <h3>Chưa có admin nào</h3>
+                                        <p>Hãy thêm admin mới để phân quyền hệ thống.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thêm admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <div class="page-shell">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <div class="brand-logo">XHUY</div>
+                    <div>
+                        <h2>{{ shop_settings["shop_name"] if shop_settings else bot_name }}</h2>
+                        <p>Admin Panel • Sales Bot</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a href="{{ url_for('index') }}" class="nav-item">Dashboard</a>
+                    <a href="{{ url_for('add_keyword_page') }}" class="nav-item">Thêm Keyword</a>
+                    <a href="{{ url_for('settings_page') }}" class="nav-item">Settings</a>
+                    <a href="{{ url_for('admins_page') }}" class="nav-item active">Admins</a>
+                    <a href="{{ url_for('logout_page') }}" class="nav-item">Logout</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <p class="footer-title">Create Admin</p>
+                <p>Tạo tài khoản quản trị mới và gán quyền phù hợp.</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="hero-header compact">
+                <div class="hero-copy">
+                    <span class="eyebrow">Create Admin</span>
+                    <h1>Thêm tài khoản admin</h1>
+                    <p>Tạo tài khoản quản trị mới cho hệ thống.</p>
+                </div>
+
+                <div class="hero-actions">
+                    <a class="btn btn-secondary" href="{{ url_for('admins_page') }}">← Quay lại</a>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="alert-stack">
+                        {% for message in messages %}
+                            <div class="alert">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="form-layout">
+                <div class="content-card form-card-large">
+                    <form method="POST" class="modern-form">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input id="username" type="text" name="username" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="full_name">Họ tên</label>
+                            <input id="full_name" type="text" name="full_name" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input id="email" type="email" name="email" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Mật khẩu</label>
+                            <input id="password" type="password" name="password" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="role">Quyền</label>
+                            <select id="role" name="role">
+                                <option value="super_admin">super_admin</option>
+                                <option value="manager">manager</option>
+                                <option value="staff">staff</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="is_active">Trạng thái</label>
+                            <select id="is_active" name="is_active">
+                                <option value="1">Active</option>
+                                <option value="0">Inactive</option>
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+                            <a class="btn btn-ghost" href="{{ url_for('admins_page') }}">Hủy</a>
+                            <button class="btn btn-primary" type="submit">Tạo admin</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="helper-card">
+                    <h3>Phân quyền</h3>
+                    <ul>
+                        <li><strong>super_admin:</strong> toàn quyền.</li>
+                        <li><strong>manager:</strong> keyword, logs, settings.</li>
+                        <li><strong>staff:</strong> chỉ xem dashboard và logs.</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

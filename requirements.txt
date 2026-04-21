@@ -1,0 +1,5 @@
+python-telegram-bot==22.5
+python-dotenv==1.2.1
+aiohttp==3.13.5
+flask==3.1.0
+Werkzeug==3.1.3
